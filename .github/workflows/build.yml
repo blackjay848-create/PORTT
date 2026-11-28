@@ -1,1 +1,29 @@
+name: Build VIctory for Windows x64
+on: workflow_dispatch
 
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract the uploaded source
+        shell: pwsh
+        run: Expand-Archive -LiteralPath 'VIctory-NVIDIA-RT-main.zip' -DestinationPath src
+
+      - name: Compile the runtime
+        working-directory: src/VIctory-NVIDIA-RT-main
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc --target-dir target -p victory
+
+      - name: Check that the executable starts
+        working-directory: src/VIctory-NVIDIA-RT-main
+        run: .\target\x86_64-pc-windows-msvc\release\victory.exe --help
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VIctory-Windows-x64
+          path: src/VIctory-NVIDIA-RT-main/target/x86_64-pc-windows-msvc/release/victory.exe
+          if-no-files-found: error
